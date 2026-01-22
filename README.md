@@ -71,6 +71,55 @@ See [docs/architecture.md](docs/architecture.md) for detailed technical breakdow
 
 ---
 
+## Steps to Reproduce
+
+### Initial Setup
+
+1. Copy `.env.example` to `.env` and fill in your credentials:
+   ```bash
+   cp .env.example .env
+   # Edit .env with your Wyze account details and API credentials
+   ```
+
+2. Start the bridge:
+   ```bash
+   docker compose up -d --force-recreate
+   ```
+
+3. Access the Web UI:
+   ```
+   http://localhost:5000
+   ```
+
+4. Check logs for P2P connection attempts:
+   ```bash
+   # Show last 80 lines of logs
+   docker logs -n 80 wyze-bridge
+
+   # Show last 200 lines of logs
+   docker logs -n 200 wyze-bridge
+
+   # Follow logs in real-time (like tail -f)
+   docker logs -f wyze-bridge
+   ```
+
+5. Stop the bridge:
+   ```bash
+   docker compose down
+   ```
+
+### Docker Logs Commands Explained
+
+| Command | Description | Use Case |
+|---------|-------------|----------|
+| `docker logs -n 80 wyze-bridge` | Shows the last 80 lines of logs | Quick check of recent activity |
+| `docker logs -n 200 wyze-bridge` | Shows the last 200 lines of logs | More comprehensive recent history |
+| `docker logs -f wyze-bridge` | Follows logs in real-time | Active monitoring and debugging |
+
+**Expected result with WVOD1:** All attempts will show `IOTC_ER_TIMEOUT (-13)` errors
+
+---
+
 ## Configuration
 
 ### Docker Compose
@@ -124,6 +173,18 @@ See [docker-compose.yml](docker-compose.yml) and [.env.example](.env.example) fo
 - Camera metadata retrieval
 - Still image snapshots
 - **Official Wyze app live streaming** (works perfectly)
+
+### Web UI Status
+
+The wyze-bridge Web UI (`http://localhost:5000`) shows:
+- **Detected cameras:** 1 camera found (WyzeCam)
+- **Camera status:** Online, last snapshot visible
+- **Controls available:** Camera settings, snapshot button
+- **Streams tab:** No active streams (P2P connection failed)
+- **Bridge version:** v2.10.3
+- **Auth status:** WebUI auth is disabled (for testing)
+
+Despite successful camera detection and snapshot capability, no streaming paths become active due to P2P connection failure.
 
 ---
 
@@ -196,7 +257,7 @@ The WVOD1 uses TUTK/IOTC (P2P-Org) protocol for streaming:
 
 **wyze-bridge acts as a P2P client**, but the WVOD1 firmware treats it as unauthorized.
 
-See [logs/sample-wyze-bridge.log](logs/sample-wyze-bridge.log) for full error traces.
+See [logs/](logs/) directory for actual error logs from testing.
 
 ---
 
@@ -258,14 +319,10 @@ See [docs/troubleshooting.md](docs/troubleshooting.md) for the complete debuggin
    - Plug-in models (V3, V4, Pan) work with wyze-bridge
    - Battery models (WVOD1, V3 Pro) do not
 
-4. **Locked bootloaders matter**
-   - Cannot flash custom firmware
-   - Cannot modify streaming behavior
-   - Hardware choice is permanent
-
-5. **Third-party tools are not the problem**
-   - wyze-bridge is well-designed and widely used
+4. **wyze-bridge works correctly**
+   - The tool is well-designed and widely used
    - The limitation is camera-side, not bridge-side
+   - No configuration changes can override firmware restrictions
 
 ---
 
@@ -312,8 +369,7 @@ See [docs/conclusions.md](docs/conclusions.md) for detailed analysis and future 
 ├── README.md                       # This file
 ├── docker-compose.yml              # Exact configuration used
 ├── .env.example                    # Environment variable template
-├── logs/
-│   └── sample-wyze-bridge.log      # Actual error logs
+├── logs/                           # Actual error logs from testing
 └── docs/
     ├── architecture.md             # System design and P2P protocol details
     ├── troubleshooting.md          # Complete debugging timeline

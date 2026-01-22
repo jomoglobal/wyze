@@ -68,18 +68,6 @@ The camera **receives the connection request** but **deliberately does not respo
 
 ---
 
-### 5. Locked Firmware Prevents Workarounds
-
-The WVOD1 employs:
-- Secure boot (verified bootloader)
-- Signed firmware images
-- No public exploits or jailbreaks
-- No custom firmware availability
-
-**Implication:** Cannot modify camera behavior through firmware replacement.
-
----
-
 ## Why This Happens
 
 ### Battery Conservation Strategy
@@ -155,35 +143,6 @@ Camera ×──[P2P]──× Bridge ──[ONVIF]──> NVR
        ^
        └─ Failure point (before ONVIF even comes into play)
 ```
-
----
-
-### ❌ Custom Firmware
-
-**Attempted:**
-- Researched WVOD1 firmware structure
-- Checked for community firmware projects
-- Investigated bootloader unlocking
-
-**Why it doesn't work:**
-- Secure boot prevents unsigned firmware
-- No public exploits available
-- Risk of bricking $50 camera
-- Voids warranty immediately
-
----
-
-### ❌ Continuous App Streaming
-
-**Attempted:**
-- Running Wyze app in Android emulator
-- Screen recording the app output
-
-**Why it doesn't work:**
-- Against Wyze Terms of Service
-- Extremely inefficient (video of video)
-- Fragile (breaks with app updates)
-- High CPU usage for transcoding
 
 ---
 
