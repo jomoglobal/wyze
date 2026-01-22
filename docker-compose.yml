@@ -1,0 +1,76 @@
+# Docker Compose configuration for Wyze Bridge
+# Used in WVOD1 streaming experiment
+# Status: Failed - WVOD1 does not support persistent P2P connections
+
+services:
+  wyze-bridge:
+    image: mrlt8/wyze-bridge:latest
+    container_name: wyze-bridge
+    restart: unless-stopped
+
+    ports:
+      - "5000:5000"   # Web UI - http://localhost:5000
+      - "8554:8554"   # RTSP - rtsp://localhost:8554/<camera-name>
+      - "8888:8888"   # HLS - http://localhost:8888/<camera-name>/stream.m3u8
+      - "8889:8889"   # WebRTC
+      - "8189:8189/udp"  # WebRTC/ICE
+      - "1935:1935"   # RTMP - rtmp://localhost:1935/<camera-name>
+
+    environment:
+      # Wyze Account Credentials
+      WYZE_EMAIL: ${WYZE_EMAIL}
+      WYZE_PASSWORD: ${WYZE_PASSWORD}
+
+      # Developer API Credentials (required for WVOD1)
+      API_ID: ${API_ID}
+      API_KEY: ${API_KEY}
+
+      # Bridge Configuration
+      # Enable all streaming protocols
+      RTSP_API: "yes"
+
+      # Disable authentication for local testing
+      WB_AUTH: "false"
+
+      # Force continuous connection (not on-demand)
+      # This was an attempt to maintain persistent P2P tunnel
+      WB_ON_DEMAND: "false"
+
+      # Enable keepalive to prevent tunnel timeout
+      # Did not resolve IOTC_ER_TIMEOUT with WVOD1
+      WB_KEEPALIVE: "true"
+
+      # Camera polling interval (seconds)
+      # Check camera status every 60 seconds
+      WB_POLL: "60"
+
+      # Optional: Specific camera filter
+      # FILTER_NAMES: "WVOD1"
+
+      # Optional: Enable debug logging
+      # DEBUG: "true"
+
+    volumes:
+      # Persist tokens and configuration
+      - ./config:/config
+
+      # Optional: Record streams to disk
+      # - ./recordings:/recordings
+
+    # Optional: Use host networking mode
+    # This was tested but did not resolve the issue
+    # network_mode: host
+
+# Notes:
+# 1. Copy .env.example to .env and fill in your credentials
+# 2. WVOD1 cameras will show as discovered but will timeout on streaming
+# 3. Expected error: IOTC_ER_TIMEOUT (-13)
+# 4. This configuration works perfectly with plug-in Wyze cameras (V3, V4, Pan)
+# 5. For WVOD1, the issue is hardware/firmware limitation, not configuration
+
+# Testing:
+# Web UI: http://localhost:5000
+# RTSP: vlc rtsp://localhost:8554/wvod1
+# HLS: open http://localhost:8888/wvod1/stream.m3u8 in browser
+#
+# Expected result with WVOD1: All streams will timeout
